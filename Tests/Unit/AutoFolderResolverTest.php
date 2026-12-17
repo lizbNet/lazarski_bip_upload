@@ -64,4 +64,22 @@ assertTrue(AutoFolderResolver::sanitize('zarządzenie 1/2026') === 'zarzdzenie12
 $set = makeSet('', '../secret');
 assertTrue(AutoFolderResolver::finalFolderIdentifier($set, '/dokumenty/') === '/dokumenty/secret/', 'A stored override must be sanitized again before use');
 
+
+// --- dean's order: the suggestion follows the (corrected) slug ---
+$set = new DocumentSet();
+$set->setSuggestedType('zarzadzenie_dziekana_weiz');
+$set->setSuggestedSlug('zarzadzenie-dziekana-weiz-01-2026-27');
+$set->setSuggestedAutoFolder('dziekan-weiz-01-2026-27');
+$set->setApprovedSlug('zarzadzenie-dziekana-weiz-02-2026-27');
+assertTrue(AutoFolderResolver::suggest($set) === 'dziekan-weiz-02-2026-27', 'An editor\'s slug correction must carry over to the dean subfolder');
+$set->setApprovedAutoFolder('dziekan-weiz-inny');
+assertTrue(AutoFolderResolver::resolve($set) === 'dziekan-weiz-inny', 'An explicit override still wins over the slug-derived name');
+
+// --- other types ignore the slug ---
+$set = new DocumentSet();
+$set->setSuggestedType('zarzadzenie_rektora');
+$set->setApprovedSlug('zarzadzenie-43-2026');
+$set->setSuggestedAutoFolder('rektor-252026');
+assertTrue(AutoFolderResolver::suggest($set) === 'rektor-252026', 'Non-dean types keep the analysis-time suggestion');
+
 echo sprintf("%d AutoFolderResolver assertions passed.\n", $assertions);

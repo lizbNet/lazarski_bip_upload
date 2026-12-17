@@ -13,6 +13,12 @@ namespace PrimeServices\LazarskiBipUpload\Analysis;
  * zarzadzenie_prezydenta, or zarzadzenie_prezydenta_i_rektora when both are mentioned -
  * defaulting to zarzadzenie_rektora when the "zarządzenie" pattern matches but neither
  * authority keyword is found (matches this institution's most common case).
+ *
+ * A dean's order of the Wydział Ekonomii i Zarządzania (zarzadzenie_dziekana_weiz) is checked
+ * before everything else, and only against the order's own heading ("Zarządzenie nr 01/2026/27
+ * Dziekana Wydziału Ekonomii i Zarządzania", or "Zarządzenie Dziekana WEiZ" in a file name).
+ * Dean's orders cite the Rektor and Senate resolutions in their body, and rector's orders talk
+ * about deans all the time, so a loose keyword match would misfire in both directions.
  */
 final class TypeClassifier
 {
@@ -27,6 +33,14 @@ final class TypeClassifier
         'program_studiow' => '/efekt\w*\s+uczeni/u',
     ];
 
+    /**
+     * Separator between heading words: whitespace in extracted text, "_" or "-" in file names.
+     * The optional number token covers "nr 01/2026/27", "Nr 10(139)2020" and "nr-16-2020"; it
+     * is lazy so that in a file name it stops before the "dziekana" that follows.
+     */
+    public const DEAN_HEADING_PREFIX = 'zarzadzeni\w*[\s_-]+(?:nr\.?[\s_-]*([0-9][0-9a-z\/()._-]*?)[\s_-]+)?dziekan\w*[\s_-]+';
+    public const DEAN_WEIZ_HEADING_PATTERN = '/' . self::DEAN_HEADING_PREFIX . '(?:wydzialu[\s_-]+ekonomii[\s_-]+i[\s_-]+zarzadzania|weiz)\b/u';
+
     private const PREZYDENT_PATTERN = '/\bprezydent\w*/u';
     private const REKTOR_PATTERN = '/\brektor\w*/u';
 
@@ -35,7 +49,15 @@ final class TypeClassifier
 
     public static function classify(string ...$texts): TypeSuggestion
     {
-        $folded = self::foldDiacritics(mb_strtolower(implode(' ', $texts), 'UTF-8'));
+        $folded = self::normalize(implode(' ', $texts));
+
+        if (preg_match(self::DEAN_WEIZ_HEADING_PATTERN, $folded) === 1) {
+            return new TypeSuggestion(
+                'zarzadzenie_dziekana_weiz',
+                self::BOOSTED_CONFIDENCE,
+                'Matched the heading of an order issued by the Dean of the Wydział Ekonomii i Zarządzania.'
+            );
+        }
 
         foreach (self::PATTERNS as $type => $pattern) {
             if (preg_match($pattern, $folded) !== 1) {
@@ -93,6 +115,15 @@ final class TypeClassifier
             self::BASE_CONFIDENCE,
             'Matched "zarzadzenie" naming pattern; no issuing authority keyword found, defaulting to Rektor.'
         );
+    }
+
+    /**
+     * Lower-cased, diacritics folded: the form every pattern in this class is written against.
+     * Public so IdentifierSlugBuilder can read the dean heading with the same rules.
+     */
+    public static function normalize(string $text): string
+    {
+        return self::foldDiacritics(mb_strtolower($text, 'UTF-8'));
     }
 
     private static function foldDiacritics(string $text): string

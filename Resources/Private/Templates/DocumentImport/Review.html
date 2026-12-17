@@ -40,7 +40,7 @@
                 <option value="" {f:if(condition: effectiveType, then: '', else: 'selected')}>
                     <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.type.unknown" />
                 </option>
-                <f:for each="{0: 'uchwala', 1: 'zarzadzenie_rektora', 2: 'zarzadzenie_prezydenta', 3: 'zarzadzenie_prezydenta_i_rektora', 4: 'program_studiow'}" as="typeOption">
+                <f:for each="{0: 'uchwala', 1: 'zarzadzenie_rektora', 2: 'zarzadzenie_prezydenta', 3: 'zarzadzenie_prezydenta_i_rektora', 4: 'zarzadzenie_dziekana_weiz', 5: 'program_studiow'}" as="typeOption">
                     <option value="{typeOption}" {f:if(condition: '{effectiveType} == {typeOption}', then: 'selected')}>
                         <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.type.{typeOption}" />
                     </option>

@@ -46,7 +46,8 @@ class DestinationResolver
             $this->getIntSetting('parentPageUidZarzadzenie'),
             $this->getIntSetting('parentPageUidProgramStudiow'),
             $this->getIntSetting('defaultParentPageUid'),
-            $this->getBipRootPageUid()
+            $this->getBipRootPageUid(),
+            $this->getIntSetting('parentPageUidZarzadzenieDziekanaWeiz')
         );
     }
 
@@ -57,13 +58,18 @@ class DestinationResolver
             $this->getStringSetting('falFolderIdentifierUchwala'),
             $this->getStringSetting('falFolderIdentifierZarzadzenie'),
             $this->getStringSetting('falFolderIdentifierProgramStudiow'),
-            $this->getStringSetting('falFolderIdentifier')
+            $this->getStringSetting('falFolderIdentifier'),
+            $this->getStringSetting('falFolderIdentifierZarzadzenieDziekanaWeiz')
         );
     }
 
     /**
      * Pure decision logic, kept free of DI/configuration reading so it is directly unit
      * testable: given the resolved settings values, which parent page should be suggested?
+     *
+     * The dean's order type has its own setting and is deliberately NOT one of
+     * ZARZADZENIE_TYPES: falling back to the rector's/president's page would file it in the
+     * wrong place, so an unset value goes to the default parent instead.
      */
     public static function resolveSuggestedParent(
         string $type,
@@ -71,12 +77,14 @@ class DestinationResolver
         int $parentPageUidZarzadzenie,
         int $parentPageUidProgramStudiow,
         int $defaultParentPageUid,
-        int $bipRootPageUid
+        int $bipRootPageUid,
+        int $parentPageUidZarzadzenieDziekanaWeiz = 0
     ): int {
         $mapping = [
             'uchwala' => $parentPageUidUchwala,
             'zarzadzenie' => $parentPageUidZarzadzenie,
             'program_studiow' => $parentPageUidProgramStudiow,
+            'zarzadzenie_dziekana_weiz' => $parentPageUidZarzadzenieDziekanaWeiz,
         ];
 
         $configKey = in_array($type, self::ZARZADZENIE_TYPES, true) ? 'zarzadzenie' : $type;
@@ -91,18 +99,25 @@ class DestinationResolver
     /**
      * Pure decision logic, mirroring resolveSuggestedParent() - given the resolved settings
      * values, which FAL folder should be suggested for this type?
+     *
+     * Unlike the parent page, an unset folder for the dean's order type falls back to the
+     * zarządzenie folder: all orders share one base folder, split by per-order subfolders.
      */
     public static function resolveSuggestedFalFolder(
         string $type,
         string $folderUchwala,
         string $folderZarzadzenie,
         string $folderProgramStudiow,
-        string $defaultFolderIdentifier
+        string $defaultFolderIdentifier,
+        string $folderZarzadzenieDziekanaWeiz = ''
     ): string {
         $mapping = [
             'uchwala' => trim($folderUchwala),
             'zarzadzenie' => trim($folderZarzadzenie),
             'program_studiow' => trim($folderProgramStudiow),
+            'zarzadzenie_dziekana_weiz' => trim($folderZarzadzenieDziekanaWeiz) !== ''
+                ? trim($folderZarzadzenieDziekanaWeiz)
+                : trim($folderZarzadzenie),
         ];
 
         $configKey = in_array($type, self::ZARZADZENIE_TYPES, true) ? 'zarzadzenie' : $type;

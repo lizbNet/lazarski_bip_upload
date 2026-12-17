@@ -155,6 +155,9 @@
 			<trans-unit id="review.type.zarzadzenie_prezydenta_i_rektora" xml:space="preserve">
 				<source>Zarządzenie Prezydenta i Rektora</source>
 			</trans-unit>
+			<trans-unit id="review.type.zarzadzenie_dziekana_weiz" xml:space="preserve">
+				<source>Zarządzenie Dziekana WEiZ</source>
+			</trans-unit>
 			<trans-unit id="review.type.program_studiow" xml:space="preserve">
 				<source>Program studiów</source>
 			</trans-unit>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PrimeServices\LazarskiBipUpload\Service;
 
+use PrimeServices\LazarskiBipUpload\Analysis\IdentifierSlugBuilder;
 use PrimeServices\LazarskiBipUpload\Domain\Model\DocumentSet;
 
 /**
@@ -18,11 +19,17 @@ use PrimeServices\LazarskiBipUpload\Domain\Model\DocumentSet;
 final class AutoFolderResolver
 {
     /**
-     * The name the review form prefills: the analysis-time suggestion.
+     * The name the review form prefills. For types whose folder follows the slug (the dean's
+     * orders), it is derived from the current slug, so an editor's slug correction carries over;
+     * otherwise it is the analysis-time suggestion.
      */
     public static function suggest(DocumentSet $documentSet): string
     {
-        return self::sanitize($documentSet->getSuggestedAutoFolder());
+        $type = $documentSet->getApprovedType() !== '' ? $documentSet->getApprovedType() : $documentSet->getSuggestedType();
+        $slug = $documentSet->getApprovedSlug() !== '' ? $documentSet->getApprovedSlug() : $documentSet->getSuggestedSlug();
+        $fromSlug = IdentifierSlugBuilder::folderFromSlug($type, $slug);
+
+        return self::sanitize($fromSlug ?? $documentSet->getSuggestedAutoFolder());
     }
 
     /**

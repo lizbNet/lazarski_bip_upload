@@ -117,4 +117,29 @@ assertTrue(
     'A whitespace-only per-type folder must be treated as unconfigured and fall back to the default'
 );
 
+
+// --- dean's order, WEiZ: own parent page, never the zarządzenie page ---
+assertTrue(
+    DestinationResolver::resolveSuggestedParent('zarzadzenie_dziekana_weiz', 10, 20, 30, 99, 7, 1606) === 1606,
+    'The dean type must use its own parent page setting'
+);
+assertTrue(
+    DestinationResolver::resolveSuggestedParent('zarzadzenie_dziekana_weiz', 10, 20, 30, 99, 7, 0) === 99,
+    'An unset dean parent must fall back to the default, not the zarządzenie page'
+);
+
+// --- dean's order, WEiZ: folder falls back to the zarządzenie folder ---
+assertTrue(
+    DestinationResolver::resolveSuggestedFalFolder('zarzadzenie_dziekana_weiz', '/senat/', '/dokumenty/zarzadzenia/', '', '/bip-dokumenty/', '') === '/dokumenty/zarzadzenia/',
+    'An unset dean folder must fall back to the zarządzenie folder'
+);
+assertTrue(
+    DestinationResolver::resolveSuggestedFalFolder('zarzadzenie_dziekana_weiz', '/senat/', '/dokumenty/zarzadzenia/', '', '/bip-dokumenty/', '/weiz/') === '/weiz/',
+    'A configured dean folder must win'
+);
+assertTrue(
+    DestinationResolver::resolveSuggestedFalFolder('zarzadzenie_dziekana_weiz', '', '', '', '/bip-dokumenty/', '') === '/bip-dokumenty/',
+    'With neither set, the default folder applies'
+);
+
 echo sprintf("%d DestinationResolver assertions passed.\n", $assertions);

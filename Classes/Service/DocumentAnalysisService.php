@@ -194,7 +194,12 @@ class DocumentAnalysisService implements LoggerAwareInterface
         // is available (e.g. program_studiow sets, which have no numbered identifier).
         $slugCandidates = [];
         if (($aiResult['slug'] ?? '') !== '') {
-            $slugCandidates[] = new Candidate($aiResult['slug'], 'openai', self::AI_CANDIDATE_CONFIDENCE, 'Wygenerowane przez AI.');
+            $slugCandidates[] = new Candidate(
+                IdentifierSlugBuilder::normalizeSlug($typeSuggestion->type, $aiResult['slug']),
+                'openai',
+                self::AI_CANDIDATE_CONFIDENCE,
+                'Wygenerowane przez AI.'
+            );
         }
         $identifierSlug = IdentifierSlugBuilder::build($typeSuggestion->type, implode(' ', $classificationTexts));
         if ($identifierSlug !== null) {
