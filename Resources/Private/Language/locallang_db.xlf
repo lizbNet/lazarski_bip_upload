@@ -62,6 +62,9 @@
 			<trans-unit id="tx_lazarskibipupload_domain_model_documentset.include_auto_folder" xml:space="preserve">
 				<source>Dołącz autogenerowany podfolder</source>
 			</trans-unit>
+			<trans-unit id="tx_lazarskibipupload_domain_model_documentset.approved_auto_folder" xml:space="preserve">
+				<source>Podfolder zatwierdzony przez redaktora</source>
+			</trans-unit>
 			<trans-unit id="tx_lazarskibipupload_domain_model_documentset.approved_file_prefix" xml:space="preserve">
 				<source>Przedrostek nazw plików</source>
 			</trans-unit>

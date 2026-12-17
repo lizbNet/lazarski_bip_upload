@@ -110,28 +110,36 @@
             <small class="text-muted d-block">
                 <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.falFolderHint" />
             </small>
-            <f:if condition="{documentSet.suggestedAutoFolder}">
-                <div class="form-check mt-2">
-                    <input
-                        type="checkbox"
-                        id="includeAutoFolder-input"
-                        name="includeAutoFolder"
-                        value="1"
-                        class="form-check-input"
-                        {f:if(condition: documentSet.includeAutoFolder, then: 'checked="checked"')}
-                    />
-                    <label class="form-check-label" for="includeAutoFolder-input">
-                        <f:translate
-                            key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.includeAutoFolder"
-                            arguments="{0: documentSet.suggestedAutoFolder}"
-                        />
-                    </label>
-                </div>
-                <small class="text-muted d-block">
-                    <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.finalFalFolderPreview" />
-                    {finalFalFolderPreview}
-                </small>
-            </f:if>
+            <div class="form-check mt-2">
+                <input
+                    type="checkbox"
+                    id="includeAutoFolder-input"
+                    name="includeAutoFolder"
+                    value="1"
+                    class="form-check-input"
+                    {f:if(condition: documentSet.includeAutoFolder, then: 'checked="checked"')}
+                />
+                <label class="form-check-label" for="includeAutoFolder-input">
+                    <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.includeAutoFolder" />
+                </label>
+            </div>
+            <input
+                type="text"
+                id="approvedAutoFolder-input"
+                name="approvedAutoFolder"
+                value="{effectiveAutoFolder}"
+                class="form-control mt-1"
+                maxlength="64"
+                pattern="[A-Za-z0-9_\-]*"
+                aria-label="{f:translate(key: 'LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.autoFolderName')}"
+            />
+            <small class="text-muted d-block">
+                <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.autoFolderHint" />
+            </small>
+            <small class="text-muted d-block">
+                <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.finalFalFolderPreview" />
+                {finalFalFolderPreview}
+            </small>
         </div>
 
         <div class="mb-3">

@@ -33,6 +33,8 @@ class DocumentSet extends AbstractEntity
     protected string $approvedFalFolder = '';
     protected string $suggestedAutoFolder = '';
     protected bool $includeAutoFolder = true;
+    /** Editor's override of suggestedAutoFolder; empty means "follow the suggestion". */
+    protected string $approvedAutoFolder = '';
     protected string $approvedFilePrefix = '';
     protected string $approvedAuthor = '';
     /** Unix timestamp of the document's issue date; 0 means "unset - use the publication time". */
@@ -236,6 +238,16 @@ class DocumentSet extends AbstractEntity
     public function setIncludeAutoFolder(bool $includeAutoFolder): void
     {
         $this->includeAutoFolder = $includeAutoFolder;
+    }
+
+    public function getApprovedAutoFolder(): string
+    {
+        return $this->approvedAutoFolder;
+    }
+
+    public function setApprovedAutoFolder(string $approvedAutoFolder): void
+    {
+        $this->approvedAutoFolder = $approvedAutoFolder;
     }
 
     public function getApprovedFilePrefix(): string

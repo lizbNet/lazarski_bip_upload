@@ -20,6 +20,7 @@ CREATE TABLE tx_lazarskibipupload_domain_model_documentset (
     approved_fal_folder varchar(512) DEFAULT '' NOT NULL,
     suggested_auto_folder varchar(64) DEFAULT '' NOT NULL,
     include_auto_folder tinyint(1) unsigned DEFAULT '1' NOT NULL,
+    approved_auto_folder varchar(64) DEFAULT '' NOT NULL,
     approved_file_prefix varchar(255) DEFAULT '' NOT NULL,
     approved_author varchar(255) DEFAULT '' NOT NULL,
     approved_start_date int(11) unsigned DEFAULT '0' NOT NULL,
