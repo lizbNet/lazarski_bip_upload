@@ -41,6 +41,13 @@ final class TypeClassifier
     public const DEAN_HEADING_PREFIX = 'zarzadzeni\w*[\s_-]+(?:nr\.?[\s_-]*([0-9][0-9a-z\/()._-]*?)[\s_-]+)?dziekan\w*[\s_-]+';
     public const DEAN_WEIZ_HEADING_PATTERN = '/' . self::DEAN_HEADING_PREFIX . '(?:wydzialu[\s_-]+ekonomii[\s_-]+i[\s_-]+zarzadzania|weiz)\b/u';
 
+    /**
+     * Any "Zarządzenie [nr X] Dziekana|Rektora|Prezydenta" heading. The first one in the text
+     * is the document's own (file name, then the heading on page 1); later ones are orders it
+     * cites, amends or repeals.
+     */
+    private const ISSUER_HEADING_PATTERN = '/zarzadzeni\w*[\s_-]+(?:nr\.?[\s_-]*[0-9][0-9a-z\/()._-]*?[\s_-]+)?(dziekan|rektor|prezydent)\w*/u';
+
     private const PREZYDENT_PATTERN = '/\bprezydent\w*/u';
     private const REKTOR_PATTERN = '/\brektor\w*/u';
 
@@ -51,7 +58,7 @@ final class TypeClassifier
     {
         $folded = self::normalize(implode(' ', $texts));
 
-        if (preg_match(self::DEAN_WEIZ_HEADING_PATTERN, $folded) === 1) {
+        if (self::isOwnHeadingWeizDean($folded)) {
             return new TypeSuggestion(
                 'zarzadzenie_dziekana_weiz',
                 self::BOOSTED_CONFIDENCE,
@@ -115,6 +122,22 @@ final class TypeClassifier
             self::BASE_CONFIDENCE,
             'Matched "zarzadzenie" naming pattern; no issuing authority keyword found, defaulting to Rektor.'
         );
+    }
+
+    /**
+     * True when the first issuer heading in the text is a WEiZ dean's: a rector's order that
+     * repeals "Zarządzenie nr 3/2026 Dziekana WEiZ" stays a rector's order, and a dean's order
+     * citing "zarządzenia Rektora nr 4/2026" further down stays a dean's order.
+     */
+    private static function isOwnHeadingWeizDean(string $folded): bool
+    {
+        if (preg_match(self::ISSUER_HEADING_PATTERN, $folded, $issuer, PREG_OFFSET_CAPTURE) !== 1 || $issuer[1][0] !== 'dziekan') {
+            return false;
+        }
+        $offset = $issuer[0][1];
+
+        return preg_match(self::DEAN_WEIZ_HEADING_PATTERN, $folded, $dean, PREG_OFFSET_CAPTURE, $offset) === 1
+            && $dean[0][1] === $offset;
     }
 
     /**
