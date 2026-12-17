@@ -58,12 +58,20 @@ final class TypeClassifier
     {
         $folded = self::normalize(implode(' ', $texts));
 
-        if (self::isOwnHeadingWeizDean($folded)) {
-            return new TypeSuggestion(
-                'zarzadzenie_dziekana_weiz',
-                self::BOOSTED_CONFIDENCE,
-                'Matched the heading of an order issued by the Dean of the Wydział Ekonomii i Zarządzania.'
-            );
+        $ownIssuer = self::ownIssuer($folded);
+        if ($ownIssuer === 'dziekan') {
+            if (self::isOwnHeadingWeizDean($folded)) {
+                return new TypeSuggestion(
+                    'zarzadzenie_dziekana_weiz',
+                    self::BOOSTED_CONFIDENCE,
+                    'Matched the heading of an order issued by the Dean of the Wydział Ekonomii i Zarządzania.'
+                );
+            }
+
+            // Another faculty's dean: there is no type for it yet, and falling through would
+            // suggest zarzadzenie_rektora at high confidence (the body cites the Rektor). An
+            // empty suggestion makes the editor choose.
+            return new TypeSuggestion('', 0, 'Order of a dean of another faculty; no document type exists for it yet.');
         }
 
         foreach (self::PATTERNS as $type => $pattern) {
@@ -129,6 +137,14 @@ final class TypeClassifier
      * repeals "Zarządzenie nr 3/2026 Dziekana WEiZ" stays a rector's order, and a dean's order
      * citing "zarządzenia Rektora nr 4/2026" further down stays a dean's order.
      */
+    /**
+     * 'dziekan', 'rektor', 'prezydent' from the first issuer heading in the text, or null.
+     */
+    private static function ownIssuer(string $folded): ?string
+    {
+        return preg_match(self::ISSUER_HEADING_PATTERN, $folded, $issuer) === 1 ? $issuer[1] : null;
+    }
+
     private static function isOwnHeadingWeizDean(string $folded): bool
     {
         if (preg_match(self::ISSUER_HEADING_PATTERN, $folded, $issuer, PREG_OFFSET_CAPTURE) !== 1 || $issuer[1][0] !== 'dziekan') {

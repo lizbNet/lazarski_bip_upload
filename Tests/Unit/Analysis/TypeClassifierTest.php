@@ -97,9 +97,12 @@ $result = TypeClassifier::classify('Zarządzenie nr 18/2023 Prezydenta Uczelni �
     . 'rozpoczynających studia na Wydziale Ekonomii i Zarządzania');
 assertTrue($result->type === 'zarzadzenie_prezydenta', 'The faculty name alone must not make it a dean\'s order');
 
-// --- negative: another faculty's dean is not WEiZ ---
-$result = TypeClassifier::classify('Zarządzenie Nr 10(139)2020 Dziekana Wydziału Prawa i Administracji Uczelni Łazarskiego');
-assertTrue($result->type !== 'zarzadzenie_dziekana_weiz', 'A WPiA dean\'s order must not be classified as WEiZ');
+// --- another faculty's dean: no type, even though the body cites the Rektor ---
+$result = TypeClassifier::classify('Zarządzenie Nr 10(139)2020 Dziekana Wydziału Prawa i Administracji Uczelni Łazarskiego. '
+    . 'Działając na podstawie § 45 Statutu oraz zarządzenia Rektora');
+assertTrue($result->type === '' && $result->confidence === 0, 'A WPiA dean\'s order must get no suggested type, not zarzadzenie_rektora');
+$result = TypeClassifier::classify('zarzadzenie-nr-16-2020-dziekana-wm-ula-z-dnia-22-09-2020.pdf');
+assertTrue($result->type === '', 'A WM dean\'s order known only by its file name must get no suggested type');
 
 // --- negative: rector's order that repeals a WEiZ dean's order ---
 $result = TypeClassifier::classify('Zarządzenie nr 50/2026 Rektora Akademii Łazarskiego w sprawie uchylenia '
