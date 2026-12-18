@@ -3,7 +3,7 @@
 `lazarski_bip_upload`'s DOCX/XLSX → PDF conversion (`GotenbergDocumentConverter`) depends
 on an external Gotenberg instance. This is the only conversion backend in production —
 there is no local `soffice` fallback there (see `LibreOfficeDocumentConverter`'s class
-docs for why: production is home.pl shared hosting, CageFS jail, no root).
+docs for why: the production host, cloudfront2, has no `soffice` installed).
 
 ## Symptom
 
