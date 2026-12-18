@@ -12,8 +12,8 @@ use TYPO3\CMS\Core\Http\RequestFactory;
 
 /**
  * Writes the editor-approved PDF title via Gotenberg's PDF engines routes instead of shelling
- * to exiftool - production (home.pl, CageFS jail, no root/package manager) has no exiftool
- * binary, same reason Conversion\GotenbergDocumentConverter exists instead of
+ * to exiftool - the production host (cloudfront2) has no exiftool
+ * installed, same reason Conversion\GotenbergDocumentConverter exists instead of
  * Conversion\LibreOfficeDocumentConverter there. Reuses the same gotenbergBaseUrl/
  * gotenbergAuthUser/gotenbergAuthPassword extension configuration and Gotenberg instance -
  * Gotenberg bundles exiftool internally for these routes, so no new infrastructure is needed.

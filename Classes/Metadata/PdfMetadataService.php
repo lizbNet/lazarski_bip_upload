@@ -19,7 +19,7 @@ use PrimeServices\LazarskiBipUpload\Conversion\ProcessRunnerInterface;
  *
  * Stays as the DDEV reference implementation (exiftool is installed there via
  * .ddev/web-build/Dockerfile) - production is wired to GotenbergPdfMetadataService instead,
- * since exiftool doesn't exist on the home.pl host. See DocumentConverterInterface/
+ * since exiftool isn't installed on the production host (cloudfront2). See DocumentConverterInterface/
  * GotenbergDocumentConverter for the identical pattern this mirrors.
  */
 class PdfMetadataService implements PdfMetadataWriterInterface

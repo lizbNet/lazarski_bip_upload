@@ -18,8 +18,8 @@ use TYPO3\CMS\Core\Http\RequestFactory;
  * caveat as the CLI-based converter this replaces: only as good as the source document's own
  * heading/structure semantics, not a conformance guarantee.
  *
- * Exists because production (home.pl shared hosting, CageFS jail, no root/package manager)
- * cannot run `soffice` directly - see LibreOfficeDocumentConverter, which stays in the repo
+ * Exists because the production host (cloudfront2) has no `soffice` installed and keeps
+ * conversion off the web server; Gotenberg runs on adv-vps instead - see LibreOfficeDocumentConverter, which stays in the repo
  * as the reference implementation for DDEV, where the real binary is installed.
  *
  * XLSX gets the same landscape treatment as the CLI converter, but scaling can't reuse
