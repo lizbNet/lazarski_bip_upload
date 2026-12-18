@@ -69,7 +69,10 @@
 				<source>Przesłany</source>
 			</trans-unit>
 			<trans-unit id="itemStatus.1" xml:space="preserve">
-				<source>Przekonwertowany</source>
+				<source>Przekonwertowany do PDF</source>
+			</trans-unit>
+			<trans-unit id="itemStatus.1.pdf" xml:space="preserve">
+				<source>PDF – bez konwersji</source>
 			</trans-unit>
 			<trans-unit id="itemStatus.2" xml:space="preserve">
 				<source>Błąd</source>

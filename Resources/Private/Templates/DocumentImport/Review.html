@@ -170,7 +170,10 @@
                         </f:switch>
                         {item.originalFilename}
                         &mdash;
-                        <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:itemStatus.{item.status}" />
+                        <f:if condition="{item.fileExtension} == 'pdf' && {item.status} == 1">
+                            <f:then><f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:itemStatus.1.pdf" /></f:then>
+                            <f:else><f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:itemStatus.{item.status}" /></f:else>
+                        </f:if>
                         <f:if condition="{item.errorMessage}">
                             <span class="text-danger">({item.errorMessage})</span>
                         </f:if>
