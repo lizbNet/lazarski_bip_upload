@@ -66,4 +66,52 @@ assertTrue($result->confidence === 0, 'Unknown type must carry zero confidence')
 $result = TypeClassifier::classify('dokument.docx', 'w sprawie planu studiow drugiego stopnia');
 assertTrue($result->type === 'program_studiow', 'Signal in a later text argument must still be found');
 
+
+// --- dean's order, WEiZ: real heading of order 01/2026/27 (letterhead first, cites the Rektor) ---
+$deanSample = 'kontakt@lazarski.edu.pl www.lazarski.pl ul. Świeradowska 43 Strona 1 z 4 '
+    . 'Zarządzenie nr 01/2026/27 Dziekana Wydziału Ekonomii i Zarządzania z dnia 16 listopada 2026 r. '
+    . 'w sprawie powołania Wydziałowych Komisji ds. Jakości Kształcenia. Na podstawie zarządzenia Rektora '
+    . 'nr 4/2026 oraz uchwały Senatu zarządza się, co następuje';
+$result = TypeClassifier::classify('01_2026_27_Zarządzenie Dziekana WEiZ – Komisje ds. Jakości Kształcenia.pdf', $deanSample);
+assertTrue($result->type === 'zarzadzenie_dziekana_weiz', 'A WEiZ dean heading must win over the Rektor and uchwała mentions in the body');
+assertTrue($result->confidence === 90, 'A matched dean heading must be high confidence');
+
+// --- dean's order, WEiZ: file name only (scan without a text layer) ---
+$result = TypeClassifier::classify('01_2026_27_Zarządzenie Dziekana WEiZ – Komisje ds. Jakości Kształcenia.pdf');
+assertTrue($result->type === 'zarzadzenie_dziekana_weiz', '"Zarządzenie Dziekana WEiZ" in a file name must be enough');
+$result = TypeClassifier::classify('zarzadzenie-nr-3-2026-dziekana-weiz-ula-z-dnia-1-12-2026.pdf');
+assertTrue($result->type === 'zarzadzenie_dziekana_weiz', 'A hyphenated file name with a number before "dziekana" must match');
+
+// --- legacy number format "Nr 10(139)2020" with the full faculty name ---
+$result = TypeClassifier::classify('Zarządzenie Nr 10(139)2020 Dziekana Wydziału Ekonomii i Zarządzania Uczelni Łazarskiego z dnia 22 czerwca 2020r.');
+assertTrue($result->type === 'zarzadzenie_dziekana_weiz', 'The "10(139)2020" number format must not break the heading match');
+
+// --- negative: rector's order that talks about deans a lot (43/2026 on production) ---
+$result = TypeClassifier::classify('Zarządzenie nr 43/2026 Rektora Akademii Łazarskiego z dnia 24 listopada 2026 r. W sprawie nadania '
+    . '„Procedury dyplomowania" Listę promotorów przygotowuje Prodziekan. Termin określa Komunikat Dziekana. '
+    . 'Decyzję podejmuje Dziekan Wydziału Ekonomii i Zarządzania.');
+assertTrue($result->type === 'zarzadzenie_rektora', 'Dean mentions in a rector\'s order body must not make it a dean\'s order');
+
+// --- negative: Prezydent fee order naming WEiZ ---
+$result = TypeClassifier::classify('Zarządzenie nr 18/2023 Prezydenta Uczelni Łazarskiego w sprawie wysokości opłat czesnego dla studentów '
+    . 'rozpoczynających studia na Wydziale Ekonomii i Zarządzania');
+assertTrue($result->type === 'zarzadzenie_prezydenta', 'The faculty name alone must not make it a dean\'s order');
+
+// --- another faculty's dean: no type, even though the body cites the Rektor ---
+$result = TypeClassifier::classify('Zarządzenie Nr 10(139)2020 Dziekana Wydziału Prawa i Administracji Uczelni Łazarskiego. '
+    . 'Działając na podstawie § 45 Statutu oraz zarządzenia Rektora');
+assertTrue($result->type === '' && $result->confidence === 0, 'A WPiA dean\'s order must get no suggested type, not zarzadzenie_rektora');
+$result = TypeClassifier::classify('zarzadzenie-nr-16-2020-dziekana-wm-ula-z-dnia-22-09-2020.pdf');
+assertTrue($result->type === '', 'A WM dean\'s order known only by its file name must get no suggested type');
+
+// --- negative: rector's order that repeals a WEiZ dean's order ---
+$result = TypeClassifier::classify('Zarządzenie nr 50/2026 Rektora Akademii Łazarskiego w sprawie uchylenia '
+    . 'Zarządzenia nr 3/2026 Dziekana Wydziału Ekonomii i Zarządzania');
+assertTrue($result->type === 'zarzadzenie_rektora', 'A dean heading cited inside a rector\'s order must not change its type');
+
+// --- dean's order without a file name signal, citing a rector's order later ---
+$result = TypeClassifier::classify('scan.pdf', 'Zarządzenie nr 02/2026/27 Dziekana WEiZ z dnia 1 grudnia 2026 r. '
+    . 'Na podstawie Zarządzenia nr 4/2026 Rektora Akademii Łazarskiego');
+assertTrue($result->type === 'zarzadzenie_dziekana_weiz', 'The document\'s own (first) heading must decide');
+
 echo sprintf("%d TypeClassifier assertions passed.\n", $assertions);

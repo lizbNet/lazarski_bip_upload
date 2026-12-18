@@ -10,6 +10,9 @@ parentPageUidUchwala = 0
 # cat=basic/enable/040; type=int+; label=Parent page UID for "zarządzenie" document sets - Rektora, Prezydenta, and Prezydenta i Rektora all share this setting (0 = use the default above)
 parentPageUidZarzadzenie = 0
 
+# cat=basic/enable/045; type=int+; label=Parent page UID for "zarządzenie Dziekana WEiZ" document sets (0 = use the default above, never the zarządzenie page)
+parentPageUidZarzadzenieDziekanaWeiz = 0
+
 # cat=basic/enable/050; type=int+; label=Parent page UID for "program studiów" document sets (0 = use the default above)
 parentPageUidProgramStudiow = 0
 
@@ -33,6 +36,9 @@ falFolderIdentifierUchwala =
 
 # cat=basic/enable/110; type=string; label=FAL folder for "zarządzenie" document sets - Rektora, Prezydenta, and Prezydenta i Rektora all share this setting (empty = use the default above)
 falFolderIdentifierZarzadzenie =
+
+# cat=basic/enable/115; type=string; label=FAL folder for "zarządzenie Dziekana WEiZ" document sets (empty = use the zarządzenie folder above, then the default)
+falFolderIdentifierZarzadzenieDziekanaWeiz =
 
 # cat=basic/enable/120; type=string; label=FAL folder for "program studiów" document sets (empty = use the default above)
 falFolderIdentifierProgramStudiow =

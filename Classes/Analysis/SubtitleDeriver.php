@@ -17,6 +17,7 @@ final class SubtitleDeriver
         'zarzadzenie_rektora',
         'zarzadzenie_prezydenta',
         'zarzadzenie_prezydenta_i_rektora',
+        'zarzadzenie_dziekana_weiz',
     ];
 
     public static function derive(string $text, string $typeSuggestion): ?string

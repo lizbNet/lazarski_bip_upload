@@ -158,6 +158,9 @@
 			<trans-unit id="review.type.zarzadzenie_prezydenta_i_rektora" xml:space="preserve">
 				<source>Zarządzenie Prezydenta i Rektora</source>
 			</trans-unit>
+			<trans-unit id="review.type.zarzadzenie_dziekana_weiz" xml:space="preserve">
+				<source>Zarządzenie Dziekana WEiZ</source>
+			</trans-unit>
 			<trans-unit id="review.type.program_studiow" xml:space="preserve">
 				<source>Program studiów</source>
 			</trans-unit>
@@ -183,7 +186,13 @@
 				<source>Folder, do którego zostaną zaimportowane pliki PDF po zatwierdzeniu. Zostanie utworzony automatycznie, jeśli nie istnieje.</source>
 			</trans-unit>
 			<trans-unit id="review.includeAutoFolder" xml:space="preserve">
-				<source>Dołącz autogenerowany podfolder na podstawie numeru i roku (%s)</source>
+				<source>Umieść pliki w podfolderze dokumentu</source>
+			</trans-unit>
+			<trans-unit id="review.autoFolderName" xml:space="preserve">
+				<source>Nazwa podfolderu</source>
+			</trans-unit>
+			<trans-unit id="review.autoFolderHint" xml:space="preserve">
+				<source>Sugerowana na podstawie numeru i roku dokumentu. Sprawdź numer i popraw w razie potrzeby. Dozwolone: litery, cyfry, myślnik i podkreślenie. Puste pole przywraca sugestię.</source>
 			</trans-unit>
 			<trans-unit id="review.finalFalFolderPreview" xml:space="preserve">
 				<source>Ostateczna ścieżka po zatwierdzeniu:</source>

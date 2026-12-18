@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use PrimeServices\LazarskiBipUpload\Analysis\IdentifierSlugBuilder;
 
+require_once dirname(__DIR__, 3) . '/Classes/Analysis/TypeSuggestion.php';
+require_once dirname(__DIR__, 3) . '/Classes/Analysis/TypeClassifier.php';
 require_once dirname(__DIR__, 3) . '/Classes/Analysis/IdentifierSlugBuilder.php';
 
 $assertions = 0;
@@ -99,5 +101,45 @@ assertTrue(
     IdentifierSlugBuilder::buildNumberYear('uchwala', 'Uchwała Senatu z dnia 25 czerwca 2026 r. w sprawie czegoś') === null,
     'Must return null when no "nr X" pattern is found'
 );
+
+
+// --- dean's order, WEiZ: identifier from the heading, kept whole, with separators ---
+$deanText = '01_2026_27_Zarządzenie Dziekana WEiZ – Komisje.pdf Strona 1 z 4 Zarządzenie nr 01/2026/27 Dziekana Wydziału '
+    . 'Ekonomii i Zarządzania z dnia 16 listopada 2026 r. Na podstawie zarządzenia Rektora Nr 4/2026';
+assertTrue(
+    IdentifierSlugBuilder::build('zarzadzenie_dziekana_weiz', $deanText) === 'zarzadzenie-dziekana-weiz-01-2026-27',
+    'Dean slug must carry the type prefix and the full academic-year identifier'
+);
+assertTrue(
+    IdentifierSlugBuilder::buildNumberYear('zarzadzenie_dziekana_weiz', $deanText) === 'dziekan-weiz-01-2026-27',
+    'Dean subfolder must use the separator format'
+);
+assertTrue(
+    IdentifierSlugBuilder::build('zarzadzenie_dziekana_weiz', 'Zarządzenie Dziekana WEiZ w sprawie komisji. Zarządzenie Rektora nr 4/2026') === null,
+    'Without a number in the dean heading there must be no slug, not one built from a cited order'
+);
+assertTrue(
+    IdentifierSlugBuilder::build('zarzadzenie_dziekana_weiz', 'zarzadzenie-nr-3-2026-dziekana-weiz.pdf') === 'zarzadzenie-dziekana-weiz-3-2026',
+    'A hyphenated file name must yield the number too'
+);
+
+// --- folder follows an approved dean slug ---
+assertTrue(
+    IdentifierSlugBuilder::folderFromSlug('zarzadzenie_dziekana_weiz', 'zarzadzenie-dziekana-weiz-02-2026-27') === 'dziekan-weiz-02-2026-27',
+    'An approved dean slug must map to its subfolder'
+);
+assertTrue(IdentifierSlugBuilder::folderFromSlug('zarzadzenie_rektora', 'zarzadzenie-43-2026') === null, 'Other types keep their own folder rule');
+assertTrue(IdentifierSlugBuilder::folderFromSlug('zarzadzenie_dziekana_weiz', 'komisje-jakosci') === null, 'A dean slug without the prefix gives no folder');
+
+// --- AI slug without the dean prefix gets it ---
+assertTrue(
+    IdentifierSlugBuilder::normalizeSlug('zarzadzenie_dziekana_weiz', 'zarzadzenie-01-2026-27') === 'zarzadzenie-dziekana-weiz-01-2026-27',
+    'An AI slug missing the dean prefix must be corrected'
+);
+assertTrue(
+    IdentifierSlugBuilder::normalizeSlug('zarzadzenie_dziekana_weiz', 'zarzadzenie-dziekana-weiz-01-2026-27') === 'zarzadzenie-dziekana-weiz-01-2026-27',
+    'A correct dean slug must stay as it is'
+);
+assertTrue(IdentifierSlugBuilder::normalizeSlug('zarzadzenie_rektora', 'zarzadzenie-43-2026') === 'zarzadzenie-43-2026', 'Other types are untouched');
 
 echo sprintf("%d IdentifierSlugBuilder assertions passed.\n", $assertions);

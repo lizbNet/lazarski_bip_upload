@@ -40,7 +40,7 @@
                 <option value="" {f:if(condition: effectiveType, then: '', else: 'selected')}>
                     <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.type.unknown" />
                 </option>
-                <f:for each="{0: 'uchwala', 1: 'zarzadzenie_rektora', 2: 'zarzadzenie_prezydenta', 3: 'zarzadzenie_prezydenta_i_rektora', 4: 'program_studiow'}" as="typeOption">
+                <f:for each="{0: 'uchwala', 1: 'zarzadzenie_rektora', 2: 'zarzadzenie_prezydenta', 3: 'zarzadzenie_prezydenta_i_rektora', 4: 'zarzadzenie_dziekana_weiz', 5: 'program_studiow'}" as="typeOption">
                     <option value="{typeOption}" {f:if(condition: '{effectiveType} == {typeOption}', then: 'selected')}>
                         <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.type.{typeOption}" />
                     </option>
@@ -110,28 +110,36 @@
             <small class="text-muted d-block">
                 <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.falFolderHint" />
             </small>
-            <f:if condition="{documentSet.suggestedAutoFolder}">
-                <div class="form-check mt-2">
-                    <input
-                        type="checkbox"
-                        id="includeAutoFolder-input"
-                        name="includeAutoFolder"
-                        value="1"
-                        class="form-check-input"
-                        {f:if(condition: documentSet.includeAutoFolder, then: 'checked="checked"')}
-                    />
-                    <label class="form-check-label" for="includeAutoFolder-input">
-                        <f:translate
-                            key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.includeAutoFolder"
-                            arguments="{0: documentSet.suggestedAutoFolder}"
-                        />
-                    </label>
-                </div>
-                <small class="text-muted d-block">
-                    <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.finalFalFolderPreview" />
-                    {finalFalFolderPreview}
-                </small>
-            </f:if>
+            <div class="form-check mt-2">
+                <input
+                    type="checkbox"
+                    id="includeAutoFolder-input"
+                    name="includeAutoFolder"
+                    value="1"
+                    class="form-check-input"
+                    {f:if(condition: documentSet.includeAutoFolder, then: 'checked="checked"')}
+                />
+                <label class="form-check-label" for="includeAutoFolder-input">
+                    <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.includeAutoFolder" />
+                </label>
+            </div>
+            <input
+                type="text"
+                id="approvedAutoFolder-input"
+                name="approvedAutoFolder"
+                value="{effectiveAutoFolder}"
+                class="form-control mt-1"
+                maxlength="64"
+                pattern="[A-Za-z0-9_\-]*"
+                aria-label="{f:translate(key: 'LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.autoFolderName')}"
+            />
+            <small class="text-muted d-block">
+                <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.autoFolderHint" />
+            </small>
+            <small class="text-muted d-block">
+                <f:translate key="LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang.xlf:review.finalFalFolderPreview" />
+                {finalFalFolderPreview}
+            </small>
         </div>
 
         <div class="mb-3">

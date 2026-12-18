@@ -15,7 +15,7 @@ return [
         ],
     ],
     'types' => [
-        '1' => ['showitem' => 'staging_token, status, expires_at, confirmed_page, cruser_id, suggested_type, type_confidence, suggested_page_title, suggested_subtitle, suggested_slug, analysis_payload, approved_type, approved_page_title, approved_subtitle, approved_slug, approved_parent_page, approved_fal_folder, suggested_auto_folder, include_auto_folder, approved_file_prefix, approved_author, approved_start_date'],
+        '1' => ['showitem' => 'staging_token, status, expires_at, confirmed_page, cruser_id, suggested_type, type_confidence, suggested_page_title, suggested_subtitle, suggested_slug, analysis_payload, approved_type, approved_page_title, approved_subtitle, approved_slug, approved_parent_page, approved_fal_folder, suggested_auto_folder, include_auto_folder, approved_auto_folder, approved_file_prefix, approved_author, approved_start_date'],
     ],
     'columns' => [
         'cruser_id' => [
@@ -197,6 +197,16 @@ return [
             'config' => [
                 'type' => 'check',
                 'default' => 1,
+            ],
+        ],
+        'approved_auto_folder' => [
+            'label' => 'LLL:EXT:lazarski_bip_upload/Resources/Private/Language/locallang_db.xlf:tx_lazarskibipupload_domain_model_documentset.approved_auto_folder',
+            'config' => [
+                'type' => 'input',
+                'size' => 20,
+                'max' => 64,
+                'eval' => 'trim',
+                'searchable' => false,
             ],
         ],
         'approved_file_prefix' => [

@@ -122,19 +122,12 @@ class DocumentSetPublisher
 
     /**
      * The approved FAL folder is always just the base ("where uchwały/zarządzenia normally
-     * go"); the auto-generated number+year subfolder (e.g. "312026") is appended here, at
-     * actual publish time, only when the editor left the checkbox on - keeping the base folder
-     * field itself untouched by the toggle (see DocumentImportController::reviewAction()'s
-     * finalFalFolderPreview for the same computation, used there only for display).
+     * go"); the per-document subfolder is appended here, at actual publish time - see
+     * AutoFolderResolver, shared with the review screen's final-path preview.
      */
     private static function resolveFolderIdentifier(DocumentSet $documentSet): string
     {
-        $folderIdentifier = $documentSet->getApprovedFalFolder();
-        if ($documentSet->isIncludeAutoFolder() && $documentSet->getSuggestedAutoFolder() !== '') {
-            $folderIdentifier = rtrim($folderIdentifier, '/') . '/' . $documentSet->getSuggestedAutoFolder() . '/';
-        }
-
-        return $folderIdentifier;
+        return AutoFolderResolver::finalFolderIdentifier($documentSet, $documentSet->getApprovedFalFolder());
     }
 
     private static function resolveTitle(DocumentItem $item): string

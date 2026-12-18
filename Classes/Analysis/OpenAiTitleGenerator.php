@@ -54,6 +54,11 @@ class OpenAiTitleGenerator implements LoggerAwareInterface
         nie da się wyodrębnić numeru/roku (np. dla "program studiów"), zbuduj krótki 2-4-wyrazowy
         slug z najważniejszych słów tytułu zamiast pełnego zdania.
 
+        Zarządzenia Dziekana Wydziału Ekonomii i Zarządzania (typ "zarzadzenie_dziekana_weiz") mają
+        numerację w roku akademickim, np. "nr 01/2026/27". Dla nich slug ma przedrostek
+        "zarzadzenie-dziekana-weiz-" i zawiera pełny identyfikator, np.
+        "zarzadzenie-dziekana-weiz-01-2026-27".
+
         Przykład - dokument zawiera tekst: "UCHWAŁA NR 12/2025 SENATU UCZELNI ŁAZARSKIEGO z dnia 10
         maja 2025 r. w sprawie zmiany regulaminu studiów". Poprawna odpowiedź:
         {"pageTitle": "Uchwała w sprawie zmiany regulaminu studiów", "subtitle": "Uchwała nr 12/2025

@@ -14,6 +14,7 @@ use PrimeServices\LazarskiBipUpload\Exception\UploadValidationException;
 use PrimeServices\LazarskiBipUpload\Metadata\PdfMetadataException;
 use PrimeServices\LazarskiBipUpload\Metadata\PdfMetadataWriterInterface;
 use PrimeServices\LazarskiBipUpload\Service\AnalysisResult;
+use PrimeServices\LazarskiBipUpload\Service\AutoFolderResolver;
 use PrimeServices\LazarskiBipUpload\Service\ConfirmationValidator;
 use PrimeServices\LazarskiBipUpload\Service\DestinationResolver;
 use PrimeServices\LazarskiBipUpload\Service\DocumentAnalysisService;
@@ -345,14 +346,11 @@ class DocumentImportController extends ActionController
             ? date('Y-m-d', $documentSet->getApprovedStartDate())
             : '';
 
-        // The base folder above stays editable/browsable as-is; the auto-folder checkbox only
-        // affects this preview of the FINAL path actually used at publish time (see
-        // DocumentSetPublisher), so toggling it never silently rewrites what the editor typed
-        // or browsed to.
-        $finalFalFolderPreview = $effectiveFalFolder;
-        if ($documentSet->isIncludeAutoFolder() && $documentSet->getSuggestedAutoFolder() !== '') {
-            $finalFalFolderPreview = rtrim($effectiveFalFolder, '/') . '/' . $documentSet->getSuggestedAutoFolder() . '/';
-        }
+        // The base folder above stays editable/browsable as-is; the subfolder checkbox and name
+        // only affect this preview of the FINAL path actually used at publish time (same rule as
+        // DocumentSetPublisher, via AutoFolderResolver), so they never rewrite the base folder.
+        $effectiveAutoFolder = AutoFolderResolver::effectiveName($documentSet);
+        $finalFalFolderPreview = AutoFolderResolver::finalFolderIdentifier($documentSet, $effectiveFalFolder);
 
         // Wires the native page-tree/folder "Browse" popups to the plain approvedParentPage/
         // approvedFalFolder inputs below - see element-browser-fields.js for why a custom
@@ -378,6 +376,7 @@ class DocumentImportController extends ActionController
             'effectiveSlug' => $effectiveSlug,
             'effectiveParentPage' => $effectiveParentPage,
             'effectiveFalFolder' => $effectiveFalFolder,
+            'effectiveAutoFolder' => $effectiveAutoFolder,
             'finalFalFolderPreview' => $finalFalFolderPreview,
             'effectiveFilePrefix' => $effectiveFilePrefix,
             'effectiveAuthor' => $effectiveAuthor,
@@ -798,6 +797,12 @@ class DocumentImportController extends ActionController
         $documentSet->setApprovedFalFolder(trim((string)($parsedBody['approvedFalFolder'] ?? '')));
         // Checkboxes only submit a value when checked - presence, not truthiness, is the signal.
         $documentSet->setIncludeAutoFolder(isset($parsedBody['includeAutoFolder']));
+        // Stored only when it differs from the current suggestion, so an untouched field keeps
+        // following the suggestion (which, for some types, tracks the approved slug).
+        $submittedAutoFolder = AutoFolderResolver::sanitize((string)($parsedBody['approvedAutoFolder'] ?? ''));
+        $documentSet->setApprovedAutoFolder(
+            $submittedAutoFolder !== AutoFolderResolver::suggest($documentSet) ? $submittedAutoFolder : ''
+        );
         $documentSet->setApprovedFilePrefix(trim((string)($parsedBody['approvedFilePrefix'] ?? '')));
         // Empty is not a valid published state for this one (see the metryczka in the site
         // package), so an editor who clears the field gets the configured default back.
