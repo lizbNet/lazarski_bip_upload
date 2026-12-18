@@ -133,11 +133,6 @@ final class TypeClassifier
     }
 
     /**
-     * True when the first issuer heading in the text is a WEiZ dean's: a rector's order that
-     * repeals "Zarządzenie nr 3/2026 Dziekana WEiZ" stays a rector's order, and a dean's order
-     * citing "zarządzenia Rektora nr 4/2026" further down stays a dean's order.
-     */
-    /**
      * 'dziekan', 'rektor', 'prezydent' from the first issuer heading in the text, or null.
      */
     private static function ownIssuer(string $folded): ?string
@@ -145,6 +140,11 @@ final class TypeClassifier
         return preg_match(self::ISSUER_HEADING_PATTERN, $folded, $issuer) === 1 ? $issuer[1] : null;
     }
 
+    /**
+     * True when the first issuer heading in the text is a WEiZ dean's: a rector's order that
+     * repeals "Zarządzenie nr 3/2026 Dziekana WEiZ" stays a rector's order, and a dean's order
+     * citing "zarządzenia Rektora nr 4/2026" further down stays a dean's order.
+     */
     private static function isOwnHeadingWeizDean(string $folded): bool
     {
         if (preg_match(self::ISSUER_HEADING_PATTERN, $folded, $issuer, PREG_OFFSET_CAPTURE) !== 1 || $issuer[1][0] !== 'dziekan') {
